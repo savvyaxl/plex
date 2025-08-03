@@ -1,0 +1,71 @@
+---
+services:
+  plex:
+    image: lscr.io/linuxserver/plex:latest
+    container_name: plex
+    network_mode: host
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - VERSION=docker
+      - PLEX_CLAIM= #optional
+    volumes:
+      - plex_config:/config:Z
+      - plex_tvseries:/tv:z
+      - plex_movies:/movies:z
+      - plex_films:/films:z
+    restart: unless-stopped
+
+  transmission:
+    image: lscr.io/linuxserver/transmission:latest
+    container_name: transmission
+    network_mode: host
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - TRANSMISSION_WEB_HOME= #optional
+      - USER= #optional
+      - PASS= #optional
+      - WHITELIST= #optional
+      - PEERPORT= #optional
+      - HOST_WHITELIST= #optional
+    volumes:
+      - transmission_config:/config:Z
+      - plex_movies:/downloads:z
+      - plex_tvseries:/tv:z
+      - plex_films:/films:z
+    restart: unless-stopped
+
+volumes:
+  plex_config:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /mnt/backup/plex/config
+  plex_tvseries:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /mnt/backup/plex/tv
+  plex_movies:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /mnt/backup/plex/movies
+  plex_films:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /mnt/backup/plex/films
+  transmission_config:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /mnt/backup/transmission/config
